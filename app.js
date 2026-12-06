@@ -57,40 +57,63 @@ const SEC=[
 ["📈","Evolução"],
 ["🔒","Termos",[["ta","Consente tratamento de dados e imagem clínica","c",2],["tad","Data do consentimento","d"],["tb","Autoriza divulgação da imagem (opcional)","c",2],["tb1","Foto","c"],["tb2","Vídeo","c"],["tb3","Rosto identificável","c"],["tbw","Onde pode ser publicado","t"],["tbp","Prazo","s"],["rev","Consentimento revogado","c",2]]]
 ];
-const SK='fill="var(--sil)" stroke="var(--silx)" stroke-width="1.5"';
+function smooth(p){ // curva fechada suave (Catmull-Rom -> Bezier)
+ const n=p.length,t=0.16;let d="M"+p[0][0]+" "+p[0][1];
+ for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
+  d+="C"+(b[0]+(c[0]-a[0])*t).toFixed(1)+" "+(b[1]+(c[1]-a[1])*t).toFixed(1)+" "+(c[0]-(e[0]-b[0])*t).toFixed(1)+" "+(c[1]-(e[1]-b[1])*t).toFixed(1)+" "+c[0]+" "+c[1]}
+ return d+"Z"}
+const mir=a=>a.map(q=>[200-q[0],q[1]]).reverse();
+const BODYR=[[107,52],[108,64],[122,70],[140,76],[147,88],[142,104],[136,120],[129,150],[135,186],[138,214],[132,268],[135,306],[126,352],[126,378],[133,396],[112,398],[112,356],[110,312],[108,272],[106,232],[100,200]];
+const ARMR=[[146,80],[155,92],[157,116],[154,140],[158,164],[160,190],[165,206],[163,222],[155,224],[150,210],[147,188],[144,164],[141,144],[139,118],[138,98]];
+const SIDE=[[94,52],[96,66],[88,80],[86,104],[88,128],[92,150],[90,172],[82,190],[84,206],[88,236],[90,270],[88,310],[92,352],[88,376],[92,392],[130,396],[134,388],[112,380],[110,350],[113,312],[116,272],[118,236],[122,206],[124,188],[122,168],[120,140],[124,116],[120,90],[112,72],[108,62],[106,52]];
+const ARMS=[[98,78],[108,84],[112,110],[112,140],[114,170],[116,196],[118,214],[110,218],[104,200],[100,172],[96,142],[93,112],[92,90]];
+const FILL='fill="var(--sil)" stroke="var(--silx)" stroke-width="1.5" stroke-linejoin="round"';
+const LN='fill="none" stroke="var(--silx)" stroke-width="1" stroke-linecap="round" opacity=".75"';
 function sil(v){
- let h='<ellipse cx="100" cy="32" rx="20" ry="24" '+SK+'/><rect x="92" y="54" width="16" height="16" rx="6" '+SK+'/>';
- if(v==="side")return h+'<ellipse cx="121" cy="35" rx="4" ry="5" '+SK+'/><rect x="78" y="68" width="44" height="124" rx="20" '+SK+'/><rect x="91" y="76" width="18" height="112" rx="9" '+SK+'/><rect x="82" y="190" width="40" height="192" rx="16" '+SK+'/><ellipse cx="112" cy="392" rx="28" ry="9" '+SK+'/>';
- h+='<rect x="62" y="68" width="76" height="126" rx="26" '+SK+'/><rect x="34" y="74" width="21" height="120" rx="10" transform="rotate(6 45 74)" '+SK+'/><rect x="145" y="74" width="21" height="120" rx="10" transform="rotate(-6 155 74)" '+SK+'/><rect x="66" y="190" width="32" height="192" rx="15" '+SK+'/><rect x="102" y="190" width="32" height="192" rx="15" '+SK+'/><ellipse cx="80" cy="392" rx="17" ry="8" '+SK+'/><ellipse cx="120" cy="392" rx="17" ry="8" '+SK+'/>';
- const l=v==="back"?["E","D"]:["D","E"],t='font-size="12" font-weight="700" fill="var(--mu)"';
- if(v==="back")h+='<path d="M100 72V192" stroke="var(--silx)" stroke-dasharray="3 4" fill="none"/><path d="M78 96q12 18 22 6M122 96q-12 18-22 6" stroke="var(--silx)" fill="none"/>';
+ const t='font-size="12" font-weight="700" fill="var(--mu)"';
+ if(v==="side")return '<path d="'+smooth(SIDE)+'" '+FILL+'/><ellipse cx="102" cy="30" rx="18" ry="23" '+FILL+'/><ellipse cx="119" cy="33" rx="3.5" ry="5" '+FILL+'/><path d="'+smooth(ARMS)+'" '+FILL+'/><path d="M91 66Q84 100 90 150Q84 176 84 198" '+LN+'/><path d="M118 262q-4 8 0 16M92 300q-4 14 0 30" '+LN+'/>';
+ const body=smooth(BODYR.concat(mir(BODYR))),arm1=smooth(ARMR),arm2=smooth(mir(ARMR));
+ let h='<path d="'+body+'" '+FILL+'/><path d="'+arm1+'" '+FILL+'/><path d="'+arm2+'" '+FILL+'/><ellipse cx="100" cy="30" rx="19" ry="24" '+FILL+'/>';
+ if(v==="back")h+='<path d="M100 66V196" '+LN+' stroke-dasharray="3 3"/><path d="M104 84Q121 82 127 100Q119 118 106 112M96 84Q79 82 73 100Q81 118 94 112" '+LN+'/><path d="M100 64L128 76L100 130L72 76Z" '+LN+'/><path d="M102 188Q118 176 132 192M98 188Q82 176 68 192M104 216Q120 220 134 214M96 216Q80 220 66 214" '+LN+'/><path d="M116 268Q120 272 124 268M84 268Q80 272 76 268" '+LN+'/>';
+ else h+='<path d="M102 70Q118 65 134 74M98 70Q82 65 66 74" '+LN+'/><path d="M104 96Q120 110 138 98M96 96Q80 110 62 98" '+LN+'/><path d="M100 108V188M92 124H108M92 140H108M92 156H108" '+LN+'/><circle cx="100" cy="148" r="1.6" fill="var(--silx)"/><path d="M80 178Q92 190 100 200M120 178Q108 190 100 200" '+LN+'/><ellipse cx="120" cy="272" rx="8" ry="7" '+LN+'/><ellipse cx="80" cy="272" rx="8" ry="7" '+LN+'/><path d="M114 214Q117 244 119 262M86 214Q83 244 81 262" '+LN+'/>';
+ const l=v==="back"?["E","D"]:["D","E"];
  return h+'<text x="8" y="20" '+t+'>'+l[0]+'</text><text x="186" y="20" '+t+'>'+l[1]+'</text>';
+}
+
+// ---------- imagens de corpo opcionais: corpo-frente.png, corpo-costas.png, corpo-lateral.png (também .jpg, .svg, .webp) ----------
+const BODYIMG={},VF={front:"frente",back:"costas",side:"lateral"};
+function probeBody(v){return new Promise(res=>{const ex=["png","jpg","svg","webp"];let i=0;(function nx(){if(i>=ex.length)return res();const im=new Image(),u="corpo-"+VF[v]+"."+ex[i++];im.onload=()=>{BODYIMG[v]=u;res()};im.onerror=nx;im.src=u})()})}
+function body(v){
+ if(!BODYIMG[v])return sil(v);
+ const t='font-size="12" font-weight="700" fill="#555"',l=v==="back"?["E","D"]:["D","E"];
+ return '<rect width="200" height="420" rx="14" fill="#f2f5f4"/><image href="'+BODYIMG[v]+'" x="0" y="0" width="200" height="420" preserveAspectRatio="xMidYMid meet"/>'+(v==="side"?"":'<text x="8" y="20" '+t+'>'+l[0]+'</text><text x="186" y="20" '+t+'>'+l[1]+'</text>');
 }
 const okC=c=>/^#[0-9a-fA-F]{3,8}$/.test(c)?c:"#e5484d";
 const okD=d=>typeof d==="string"&&d.length<60000&&/^[ML0-9. \-]+$/.test(d);
-const pth=(s,w)=>!s||!okD(s.d)?"":'<path d="'+esc(s.d)+'" stroke="'+okC(s.c)+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>';
+const okW=s=>{const w=+s.w;return w>=1&&w<=12?w:4};
+const pth=(s,w)=>!s||!okD(s.d)?"":'<path d="'+esc(s.d)+'" stroke="'+okC(s.c)+'" stroke-width="'+(w||okW(s))+'" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>';
 const VN={front:"Frente",back:"Costas",side:"Lateral"};
 function mapUI(host,st,cb){
- let v="front",col="#e5484d",cur=null,pts=[];
+ let v="front",col="#e5484d",w=4,cur=null,pts=[];
  host.innerHTML='<div class="tabs"></div><svg class="body" viewBox="0 0 200 420"></svg><div class="tools"></div><p class="sub" style="text-align:center">Desenhe ou circule onde dói. Sugestão: vermelho = dor, laranja = tensão, azul = formigamento.</p>';
  const tb=host.querySelector(".tabs"),sv=host.querySelector("svg"),tl=host.querySelector(".tools");
  const paint=()=>{
   tb.innerHTML=["front","back","side"].map(k=>'<button data-v="'+k+'" class="'+(k===v?"on":"")+'">'+VN[k]+(st[k].length?" ●":"")+'</button>').join("");
-  sv.innerHTML=sil(v)+st[v].map(s=>pth(s,4)).join("");
-  tl.innerHTML=["#e5484d","#f08c2e","#3b82f6"].map(c=>'<button class="sw'+(c===col?" on":"")+'" data-c="'+c+'" style="background:'+c+'" aria-label="cor"></button>').join("")+'<button data-a="u">↩ Desfazer</button><button data-a="x">Limpar vista</button>'};
+  sv.innerHTML=body(v)+st[v].map(s=>pth(s)).join("");
+  tl.innerHTML=["#e5484d","#f08c2e","#3b82f6"].map(c=>'<button class="sw'+(c===col?" on":"")+'" data-c="'+c+'" style="background:'+c+'" aria-label="cor"></button>').join("")+'<button data-w="2.5" class="'+(w===2.5?"on":"")+'">Fino</button><button data-w="4" class="'+(w===4?"on":"")+'">Médio</button><button data-w="7" class="'+(w===7?"on":"")+'">Grosso</button><button data-a="u">↩ Desfazer</button><button data-a="x">Limpar vista</button>'};
  host.onclick=e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.v)v=b.dataset.v;if(b.dataset.c)col=b.dataset.c;
+  if(b.dataset.v)v=b.dataset.v;if(b.dataset.c)col=b.dataset.c;if(b.dataset.w){w=+b.dataset.w;paint();return}
   if(b.dataset.a==="u")st[v].pop();if(b.dataset.a==="x")st[v]=[];
   if(b.dataset.a)cb();paint()};
  const pt=e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*200,(e.clientY-r.top)/r.height*420]};
  const d=()=>"M"+pts.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join("L");
  sv.addEventListener("pointerdown",e=>{e.preventDefault();sv.setPointerCapture(e.pointerId);pts=[pt(e)];cur=document.createElementNS("http://www.w3.org/2000/svg","path");
-  [["stroke",col],["stroke-width",4],["fill","none"],["stroke-linecap","round"],["stroke-linejoin","round"],["opacity",".8"]].forEach(a=>cur.setAttribute(a[0],a[1]));sv.appendChild(cur)});
+  [["stroke",col],["stroke-width",w],["fill","none"],["stroke-linecap","round"],["stroke-linejoin","round"],["opacity",".8"]].forEach(a=>cur.setAttribute(a[0],a[1]));sv.appendChild(cur)});
  sv.addEventListener("pointermove",e=>{if(!cur)return;const p=pt(e),l=pts[pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>1.2){pts.push(p);cur.setAttribute("d",d())}});
- const end=()=>{if(!cur)return;if(pts.length<2)pts.push([pts[0][0]+.1,pts[0][1]+.1]);st[v].push({c:col,d:d()});cur=null;cb();paint()};
+ const end=()=>{if(!cur)return;if(pts.length<2)pts.push([pts[0][0]+.1,pts[0][1]+.1]);st[v].push({c:col,d:d(),w:w});cur=null;cb();paint()};
  sv.addEventListener("pointerup",end);sv.addEventListener("pointercancel",end);paint();
 }
-const thumbs=m=>["front","back","side"].filter(k=>m&&m[k]&&m[k].length).map(k=>'<svg class="th" viewBox="0 0 200 420">'+sil(k)+m[k].map(s=>pth(s,8)).join("")+'</svg>').join("");
+const thumbs=m=>["front","back","side"].filter(k=>m&&m[k]&&m[k].length).map(k=>'<svg class="th" viewBox="0 0 200 420">'+body(k)+m[k].map(s=>pth(s,8)).join("")+'</svg>').join("");
 function fld(f){const k=f[0],w=f[3]?' class="w2"':"";
  if(f[2]==="c")return'<label class="chk w2"><input type="checkbox" data-k="'+k+'"><span>'+f[1]+'</span></label>';
  let h;
@@ -182,4 +205,4 @@ const IDLE_MS=15*60*1000;
 function resetIdle(){clearTimeout(idle);idle=setTimeout(async()=>{try{await flush()}catch(e){}await sb.auth.signOut();location.reload()},IDLE_MS)}
 ["pointerdown","keydown","touchstart"].forEach(ev=>window.addEventListener(ev,resetIdle,{passive:true}));
 resetIdle();
-boot();
+Promise.all(["front","back","side"].map(probeBody)).then(boot);
